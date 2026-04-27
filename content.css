@@ -1,0 +1,99 @@
+/* ============================================================
+   Subtítulos flotantes con indicadores de velocidad y cola
+   ============================================================ */
+
+#rt-translator-subtitles {
+  position: fixed;
+  bottom: 40px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2147483647;
+  max-width: 82vw;
+  min-width: 220px;
+  text-align: center;
+  pointer-events: none;
+
+  background: rgba(0, 0, 0, 0.85);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-radius: 14px;
+  padding: 14px 24px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+
+  opacity: 0;
+  transition: opacity 0.4s ease, transform 0.4s ease;
+  transform: translateX(-50%) translateY(20px);
+
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+}
+
+#rt-translator-subtitles.visible {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* ── Indicador de cola (puntitos) ── */
+
+#rt-translator-queue-indicator {
+  display: none;
+  font-size: 8px;
+  letter-spacing: 3px;
+  color: rgba(102, 126, 234, 0.6);
+  margin-bottom: 6px;
+  transition: color 0.3s;
+}
+
+/* ── Texto original ── */
+
+#rt-translator-original {
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.45);
+  margin-bottom: 6px;
+  font-style: italic;
+  line-height: 1.4;
+  display: none;
+}
+
+/* ── Texto traducido ── */
+
+#rt-translator-translated {
+  font-size: 18px;
+  color: #ffffff;
+  font-weight: 600;
+  line-height: 1.4;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+}
+
+/* ── Badge de velocidad ── */
+
+#rt-translator-speed-badge {
+  display: none;
+  position: absolute;
+  top: -8px;
+  right: 12px;
+  font-size: 10px;
+  padding: 2px 8px;
+  border-radius: 10px;
+  background: rgba(102, 126, 234, 0.8);
+  color: white;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.3px;
+  backdrop-filter: blur(8px);
+  transition: background 0.3s, transform 0.2s;
+}
+
+#rt-translator-speed-badge.active {
+  background: rgba(102, 126, 234, 0.9);
+}
+
+#rt-translator-speed-badge.warning {
+  background: rgba(231, 76, 60, 0.9);
+  animation: badgePulse 0.8s infinite;
+}
+
+@keyframes badgePulse {
+  0%, 100% { transform: scale(1); }
+  50%      { transform: scale(1.1); }
+}

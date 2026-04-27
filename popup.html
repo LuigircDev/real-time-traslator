@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="container">
+    <h1>🌐 Audio Translator</h1>
+
+    <!-- Modo de captura -->
+    <div class="section">
+      <label class="label">Modo de captura</label>
+      <div class="toggle-group">
+        <button id="modeMic" class="toggle-btn active" data-mode="mic">
+          🎤 Micrófono
+        </button>
+        <button id="modeTab" class="toggle-btn" data-mode="tab">
+          🔊 Audio de pestaña
+        </button>
+      </div>
+      <p class="hint" id="modeHint">
+        Escucha desde el micrófono (gratis, sin API key)
+      </p>
+    </div>
+
+    <!-- Idiomas -->
+    <div class="section row">
+      <div class="field">
+        <label class="label" for="sourceLang">Idioma origen</label>
+        <select id="sourceLang">
+          <option value="en">🇬🇧 English</option>
+          <option value="es">🇪🇸 Español</option>
+          <option value="fr">🇫🇷 Français</option>
+          <option value="de">🇩🇪 Deutsch</option>
+          <option value="it">🇮🇹 Italiano</option>
+          <option value="pt">🇵🇹 Português</option>
+          <option value="ja">🇯🇵 日本語</option>
+          <option value="ko">🇰🇷 한국어</option>
+          <option value="zh">🇨🇳 中文</option>
+          <option value="ru">🇷🇺 Русский</option>
+          <option value="ar">🇸🇦 العربية</option>
+          <option value="hi">🇮🇳 हिन्दी</option>
+        </select>
+      </div>
+      <div class="swap-icon" id="swapLangs" title="Intercambiar">⇄</div>
+      <div class="field">
+        <label class="label" for="targetLang">Idioma destino</label>
+        <select id="targetLang">
+          <option value="es" selected>🇪🇸 Español</option>
+          <option value="en">🇬🇧 English</option>
+          <option value="fr">🇫🇷 Français</option>
+          <option value="de">🇩🇪 Deutsch</option>
+          <option value="it">🇮🇹 Italiano</option>
+          <option value="pt">🇵🇹 Português</option>
+          <option value="ja">🇯🇵 日本語</option>
+          <option value="ko">🇰🇷 한국어</option>
+          <option value="zh">🇨🇳 中文</option>
+          <option value="ru">🇷🇺 Русский</option>
+          <option value="ar">🇸🇦 العربية</option>
+          <option value="hi">🇮🇳 हिन्दी</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- API Key (solo modo Tab) -->
+    <div class="section" id="apiSection" style="display:none;">
+      <label class="label" for="apiProvider">Proveedor de transcripción</label>
+      <select id="apiProvider">
+        <option value="groq">Groq (Whisper - Gratis)</option>
+        <option value="openai">OpenAI (Whisper - De pago)</option>
+      </select>
+      <label class="label" for="apiKey">API Key</label>
+      <input type="password" id="apiKey" placeholder="sk-... o gsk_...">
+      <p class="hint">
+        <a href="https://console.groq.com/keys" target="_blank">Key Groq gratis</a> |
+        <a href="https://platform.openai.com/api-keys" target="_blank">Key OpenAI</a>
+      </p>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════
+         NUEVA SECCIÓN: Control de velocidad de voz
+         ═══════════════════════════════════════════════════════ -->
+    <div class="section" id="voiceSection">
+      <label class="label">Voz traducida</label>
+
+      <label class="checkbox-label">
+        <input type="checkbox" id="speakTranslation">
+        Leer traducción en voz alta
+      </label>
+
+      <!-- Velocidad automática -->
+      <div id="speedControls" class="speed-controls" style="display:none;">
+        <label class="checkbox-label">
+          <input type="checkbox" id="autoSpeed" checked>
+          ⚡ Velocidad automática
+          <span class="badge" id="autoSpeedBadge">ON</span>
+        </label>
+
+        <p class="hint" id="autoSpeedHint">
+          Se adapta al ritmo del hablante, siempre más rápido para no acumular cola
+        </p>
+
+        <!-- Slider manual de velocidad base -->
+        <div class="slider-group">
+          <div class="slider-header">
+            <span class="label" id="speedLabel">Velocidad base</span>
+            <span class="slider-value" id="speedValue">1.2x</span>
+          </div>
+          <input type="range" id="speedSlider" min="0.5" max="3.0" step="0.1" value="1.2">
+          <div class="slider-ticks">
+            <span>0.5x</span>
+            <span>1.0x</span>
+            <span>1.5x</span>
+            <span>2.0x</span>
+            <span>2.5x</span>
+            <span>3.0x</span>
+          </div>
+        </div>
+
+        <!-- Indicador de velocidad efectiva en tiempo real -->
+        <div class="effective-speed" id="effectiveSpeed" style="display:none;">
+          <div class="speed-bar-container">
+            <div class="speed-bar-bg">
+              <div class="speed-bar-fill" id="speedBarFill"></div>
+            </div>
+            <div class="speed-stats">
+              <span>🗣 Hablante: <strong id="speakerWPM">--</strong> ppm</span>
+              <span>🔊 TTS: <strong id="ttsRate">1.2</strong>x</span>
+              <span>📋 Cola: <strong id="queueSize">0</strong></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Comportamiento de cola -->
+        <div class="queue-policy">
+          <label class="label">Si la cola se acumula demasiado</label>
+          <select id="queuePolicy">
+            <option value="speed_up">Acelerar progresivamente</option>
+            <option value="skip_old">Saltar frases antiguas</option>
+            <option value="hybrid" selected>Híbrido (acelerar + saltar)</option>
+          </select>
+        </div>
+
+        <!-- Límite máximo de velocidad auto -->
+        <div class="slider-group small">
+          <div class="slider-header">
+            <span class="label">Velocidad máxima (auto)</span>
+            <span class="slider-value" id="maxSpeedValue">2.5x</span>
+          </div>
+          <input type="range" id="maxSpeedSlider" min="1.5" max="3.5" step="0.1" value="2.5">
+        </div>
+      </div>
+    </div>
+
+    <!-- Opciones visuales -->
+    <div class="section">
+      <label class="checkbox-label">
+        <input type="checkbox" id="showOriginal" checked>
+        Mostrar texto original en subtítulos
+      </label>
+    </div>
+
+    <!-- Control -->
+    <button id="startBtn" class="primary-btn">
+      ▶ Iniciar traducción
+    </button>
+
+    <!-- Estado -->
+    <div id="status" class="status">
+      <span class="dot" id="statusDot"></span>
+      <span id="statusText">Detenido</span>
+    </div>
+
+    <!-- Vista previa -->
+    <div id="preview" class="preview" style="display:none;">
+      <div class="preview-original" id="previewOriginal"></div>
+      <div class="preview-translated" id="previewTranslated"></div>
+    </div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
